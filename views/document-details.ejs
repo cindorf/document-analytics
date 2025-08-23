@@ -1,0 +1,252 @@
+// dashboard.ejs
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Document Analytics Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar { background: linear-gradient(45deg, #667eea, #764ba2); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: bold; color: white !important; }
+        .stat-card { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 5px 15px rgba(0,0,0,0.08); border: none; transition: transform 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; }
+        .stat-icon.documents { background: linear-gradient(45deg, #667eea, #764ba2); }
+        .stat-icon.words { background: linear-gradient(45deg, #f093fb, #f5576c); }
+        .stat-icon.recent { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+        .main-content { padding: 2rem 0; }
+        .section-title { color: #2c3e50; font-weight: 600; margin-bottom: 1.5rem; }
+        .document-card { background: white; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #667eea; }
+        .btn-gradient { background: linear-gradient(45deg, #667eea, #764ba2); border: none; color: white; font-weight: 600; border-radius: 10px; padding: 12px 24px; }
+        .btn-gradient:hover { background: linear-gradient(45deg, #5a6fd8, #6c3f8f); color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-chart-line me-2"></i>DocAnalytics
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard/upload">Upload</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard/documents">Documents</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i><%= user.username %>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="/auth/logout" method="POST" class="d-inline">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- Main Content -->
+    <div class="container main-content">
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="h3 mb-1">Welcome back, <%= user.username %>! 👋</h1>
+                <p class="text-muted">Here's an overview of your document analytics</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon documents">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.totalDocuments %></h3>
+                            <p class="text-muted mb-0">Total Documents</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon words">
+                            <i class="fas fa-font"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.totalWords.toLocaleString() %></h3>
+                            <p class="text-muted mb-0">Words Analyzed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon recent">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="mb-0"><%= stats.recentUploads %></h3>
+                            <p class="text-muted mb-0">Recent Uploads</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="ms-3">
+                            <% 
+                            let avgSentiment = 0;
+                            const completedDocs = documents.filter(d => d.status === 'completed' && d.analysis && d.analysis.sentiment);
+                            if (completedDocs.length > 0) {
+                                avgSentiment = (completedDocs.reduce((sum, d) => sum + (d.analysis.sentiment.score || 0), 0) / completedDocs.length).toFixed(1);
+                            }
+                            %>
+                            <h3 class="mb-0"><%= avgSentiment %></h3>
+                            <p class="text-muted mb-0">Avg Sentiment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Quick Actions -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title">Quick Actions</h2>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="/dashboard/upload" class="btn btn-gradient">
+                        <i class="fas fa-upload me-2"></i>Upload Document
+                    </a>
+                    <a href="/dashboard/documents" class="btn btn-outline-primary">
+                        <i class="fas fa-folder me-2"></i>View All Documents
+                    </a>
+                    <button class="btn btn-outline-secondary" disabled>
+                        <i class="fas fa-chart-bar me-2"></i>Analytics Report (Coming Soon)
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Recent Documents -->
+        <div class="row">
+            <div class="col-12">
+                <h2 class="section-title">Recent Documents</h2>
+                
+                <% if (documents.length === 0) { %>
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No documents yet</h4>
+                        <p class="text-muted">Upload your first document to get started with analytics</p>
+                        <a href="/dashboard/upload" class="btn btn-gradient">
+                            <i class="fas fa-upload me-2"></i>Upload Now
+                        </a>
+                    </div>
+                <% } else { %>
+                    <% documents.forEach(doc => { %>
+                        <div class="document-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1"><%= doc.title %></h5>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-file me-1"></i><%= doc.originalName %>
+                                    </p>
+                                    
+                                    <!-- Analysis Results -->
+                                    <% if (doc.status === 'completed' && doc.analysis.wordCount > 0) { %>
+                                        <div class="mt-2">
+                                            <div class="row g-2">
+                                                <div class="col-auto">
+                                                    <small class="badge bg-primary">
+                                                        <i class="fas fa-font me-1"></i><%= doc.analysis.wordCount %> words
+                                                    </small>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <small class="badge bg-info">
+                                                        <i class="fas fa-clock me-1"></i><%= doc.analysis.readingTime %> min read
+                                                    </small>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <small class="badge bg-<%= doc.analysis.sentiment.label === 'positive' ? 'success' : doc.analysis.sentiment.label === 'negative' ? 'danger' : 'secondary' %>">
+                                                        <i class="fas fa-<%= doc.analysis.sentiment.label === 'positive' ? 'smile' : doc.analysis.sentiment.label === 'negative' ? 'frown' : 'meh' %> me-1"></i>
+                                                        <%= doc.analysis.sentiment.label %> (<%= doc.analysis.sentiment.score %>)
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Keywords -->
+                                            <% if (doc.analysis.keywords && doc.analysis.keywords.length > 0) { %>
+                                                <div class="mt-2">
+                                                    <small class="text-muted">Keywords: </small>
+                                                    <% doc.analysis.keywords.slice(0, 5).forEach(keyword => { %>
+                                                        <span class="badge bg-light text-dark me-1"><%= keyword %></span>
+                                                    <% }); %>
+                                                    <% if (doc.analysis.keywords.length > 5) { %>
+                                                        <small class="text-muted">+<%= doc.analysis.keywords.length - 5 %> more</small>
+                                                    <% } %>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    <% } %>
+                                    
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Uploaded <%= new Date(doc.createdAt).toLocaleDateString() %>
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-<%= doc.status === 'completed' ? 'success' : doc.status === 'processing' ? 'warning' : 'danger' %>">
+                                        <%= doc.status.charAt(0).toUpperCase() + doc.status.slice(1) %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                    
+                    <div class="text-center mt-3">
+                        <a href="/dashboard/documents" class="btn btn-outline-primary">
+                            View All Documents <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

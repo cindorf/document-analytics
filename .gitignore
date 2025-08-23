@@ -1,0 +1,12 @@
+# Environment files
+.env
+.env.development  
+.env.production
+.env.local
+.env.*.local
+
+# Keep example file
+!.env.examplenode_modules/
+uploads/*
+.env*
+!.env.example
